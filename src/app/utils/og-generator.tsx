@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 // Image metadata
 export const size = {
@@ -12,12 +14,12 @@ export async function GenerateImage(params: {
   description?: string;
 }) {
   // Fonts
-  const interSemiBold = fetch(
-    new URL("../fonts/Inter-SemiBold.ttf", import.meta.url),
-  ).then((res) => res.arrayBuffer());
-  const interLight = fetch(
-    new URL("../fonts/Inter-Light.ttf", import.meta.url),
-  ).then((res) => res.arrayBuffer());
+  const interSemiBold = readFile(
+    join(process.cwd(), "src/app/fonts/Inter-SemiBold.ttf"),
+  );
+  const interLight = readFile(
+    join(process.cwd(), "src/app/fonts/Inter-Light.ttf"),
+  );
 
   return new ImageResponse(
     // ImageResponse JSX element

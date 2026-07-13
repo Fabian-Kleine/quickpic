@@ -1,7 +1,5 @@
 import { GenerateImage } from "@/app/utils/og-generator";
 
-export const runtime = "edge";
-
 export const alt = "SVG ➡️ PNG - QuickPic";
 export const contentType = "image/png";
 
