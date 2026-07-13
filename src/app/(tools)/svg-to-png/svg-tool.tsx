@@ -1,10 +1,14 @@
 "use client";
 import { usePlausible } from "next-plausible";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { recolorSvg } from "@/lib/svg-utils";
 
 import { UploadBox } from "@/components/shared/upload-box";
+import { SVGRenderer } from "@/components/shared/svg-renderer";
 import { SVGScaleSelector } from "@/components/svg-scale-selector";
+import { ColorSelector } from "@/components/color-selector";
+import { OptionSelector } from "@/components/shared/option-selector";
 
 export type Scale = "custom" | number;
 
@@ -75,27 +79,6 @@ function useSvgConverter(props: {
   };
 }
 
-interface SVGRendererProps {
-  svgContent: string;
-}
-
-function SVGRenderer({ svgContent }: SVGRendererProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.innerHTML = svgContent;
-      const svgElement = containerRef.current.querySelector("svg");
-      if (svgElement) {
-        svgElement.setAttribute("width", "100%");
-        svgElement.setAttribute("height", "100%");
-      }
-    }
-  }, [svgContent]);
-
-  return <div ref={containerRef} />;
-}
-
 function SaveAsPngButton({
   svgContent,
   scale,
@@ -137,6 +120,8 @@ import {
 } from "@/hooks/use-file-uploader";
 import { FileDropzone } from "@/components/shared/file-dropzone";
 
+type ColorMode = "original" | "custom";
+
 function SVGToolCore(props: { fileUploaderProps: FileUploaderResult }) {
   const { rawContent, imageMetadata, handleFileUploadEvent, cancel } =
     props.fileUploaderProps;
@@ -146,14 +131,25 @@ function SVGToolCore(props: { fileUploaderProps: FileUploaderResult }) {
     "svgTool_customScale",
     1,
   );
+  const [colorMode, setColorMode] = useLocalStorage<ColorMode>(
+    "svgTool_colorMode",
+    "original",
+  );
+  const [color, setColor] = useLocalStorage<string>("svgTool_color", "#ffffff");
 
   // Get the actual numeric scale value
   const effectiveScale = scale === "custom" ? customScale : scale;
+
+  const processedContent = useMemo(
+    () => (colorMode === "custom" ? recolorSvg(rawContent, color) : rawContent),
+    [rawContent, colorMode, color],
+  );
 
   if (!imageMetadata)
     return (
       <UploadBox
         title="Make SVGs into PNGs. Also makes them bigger. (100% free btw.)"
+        subtitle="Paste an SVG file or raw SVG code with Ctrl+V"
         description="Upload SVG"
         accept=".svg"
         onChange={handleFileUploadEvent}
@@ -164,7 +160,7 @@ function SVGToolCore(props: { fileUploaderProps: FileUploaderResult }) {
     <div className="mx-auto flex max-w-2xl flex-col items-center justify-center gap-6 p-6">
       {/* Preview Section */}
       <div className="flex w-full flex-col items-center gap-4 rounded-xl p-6">
-        <SVGRenderer svgContent={rawContent} />
+        <SVGRenderer svgContent={processedContent} />
         <p className="text-lg font-medium text-white/80">
           {imageMetadata.name}
         </p>
@@ -198,6 +194,20 @@ function SVGToolCore(props: { fileUploaderProps: FileUploaderResult }) {
         onCustomValueChange={setCustomScale}
       />
 
+      {/* Color Controls */}
+      <OptionSelector
+        title="Color"
+        options={["original", "custom"] as ColorMode[]}
+        selected={colorMode}
+        onChange={setColorMode}
+        formatOption={(option) =>
+          option === "original" ? "Original" : "Custom"
+        }
+      />
+      {colorMode === "custom" && (
+        <ColorSelector title="New Color" color={color} onChange={setColor} />
+      )}
+
       {/* Action Buttons */}
       <div className="flex gap-3">
         <button
@@ -207,7 +217,7 @@ function SVGToolCore(props: { fileUploaderProps: FileUploaderResult }) {
           Cancel
         </button>
         <SaveAsPngButton
-          svgContent={rawContent}
+          svgContent={processedContent}
           scale={effectiveScale}
           imageMetadata={imageMetadata}
         />

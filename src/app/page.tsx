@@ -20,6 +20,9 @@ export default function Home() {
         <Link href="/svg-to-png" className="text-blue-500 hover:underline">
           SVG to PNG converter
         </Link>
+        <Link href="/svg-recolor" className="text-blue-500 hover:underline">
+          SVG color changer
+        </Link>
         <Link href="/square-image" className="text-blue-500 hover:underline">
           Square image generator
         </Link>

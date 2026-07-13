@@ -1,10 +1,20 @@
 "use client";
 
 import { useEffect, useCallback } from "react";
+import { isSvgMarkup } from "@/lib/svg-utils";
 
 interface UseClipboardPasteProps {
   onPaste: (file: File) => void;
   acceptedFileTypes: string[];
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target.isContentEditable
+  );
 }
 
 export function useClipboardPaste({
@@ -31,9 +41,24 @@ export function useClipboardPaste({
           if (isAcceptedType) {
             event.preventDefault();
             onPaste(file);
-            break;
+            return;
           }
         }
+      }
+
+      // Fall back to raw SVG markup pasted as text (e.g. copied from an
+      // editor), unless the user is pasting into a text field.
+      const acceptsSvg = acceptedFileTypes.some(
+        (type) =>
+          type === "image/*" || type === "image/svg+xml" || type === ".svg",
+      );
+      if (!acceptsSvg || isEditableTarget(event.target)) return;
+
+      const text = event.clipboardData?.getData("text/plain");
+      if (text && isSvgMarkup(text)) {
+        event.preventDefault();
+        const file = new File([text], "pasted.svg", { type: "image/svg+xml" });
+        onPaste(file);
       }
     },
     [onPaste, acceptedFileTypes],
