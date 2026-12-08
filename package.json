@@ -15,9 +15,11 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx}\" --cache"
   },
   "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "next": "^16.2.10",
     "next-plausible": "^3.12.5",
+    "puppeteer-core": "^26.0.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
