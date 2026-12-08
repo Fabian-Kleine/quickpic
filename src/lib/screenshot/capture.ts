@@ -62,7 +62,12 @@ async function launchBrowser(): Promise<Browser> {
   const { default: chromium } = await import("@sparticuz/chromium");
   chromium.setGraphicsMode = false;
   return puppeteer.launch({
-    executablePath: await chromium.executablePath(),
+    // CHROMIUM_PACK_URL can point at a chromium-v*-pack.x64.tar from the
+    // @sparticuz/chromium GitHub releases as a fallback if the bundled
+    // binary is not available in the deployment.
+    executablePath: await chromium.executablePath(
+      process.env.CHROMIUM_PACK_URL,
+    ),
     headless: "shell",
     args: [...chromium.args, "--hide-scrollbars"],
   });

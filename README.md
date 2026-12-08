@@ -27,6 +27,6 @@ POST /api/screenshot   { "url": "example.com", "device": "desktop", "scale": 2 }
 
 The response is the image itself, with `X-Image-Width` / `X-Image-Height` headers. Errors are JSON: `{ "error": "..." }`.
 
-**Chrome:** on Vercel / AWS Lambda the bundled `@sparticuz/chromium` is used. Locally an installed Chrome, Chromium or Edge is detected automatically, or set `CHROME_EXECUTABLE_PATH`.
+**Chrome:** on Vercel / AWS Lambda the bundled `@sparticuz/chromium` is used. Its binary is shipped with the route via `outputFileTracingIncludes` in `next.config.ts`; as a fallback you can set `CHROMIUM_PACK_URL` to a `chromium-v*-pack.x64.tar` URL from the [@sparticuz/chromium releases](https://github.com/Sparticuz/chromium/releases) to download it at cold start instead. Locally an installed Chrome, Chromium or Edge is detected automatically, or set `CHROME_EXECUTABLE_PATH`.
 
 **Security:** URLs that resolve to private, loopback, link-local or other reserved addresses are blocked, including redirects and subresources. Set `SCREENSHOT_ALLOW_PRIVATE_URLS=true` to allow them (e.g. to capture `localhost` during development). If you deploy publicly, consider adding rate limiting in front of `/api/screenshot`.
