@@ -32,6 +32,12 @@ export default function Home() {
         <Link href="/expo-icons" className="text-blue-500 hover:underline">
           Expo App Icon Generator
         </Link>
+        <Link
+          href="/website-screenshot"
+          className="text-blue-500 hover:underline"
+        >
+          Website Screenshot
+        </Link>
       </main>
       <footer className="mt-8 text-center text-sm text-gray-500">
         <a
